@@ -14,7 +14,10 @@ import {
   selectedCdpCommandTimeoutMs,
 } from "../../domain/browserDeadline.js";
 import { CdpTargetSessionOwner } from "../CdpTargetSessionOwner.js";
-import { classifyCdpFrameUrl } from "../CdpCaptureDocuments.js";
+import {
+  classifyCdpFrameUrl,
+  observedCdpFrameUrl,
+} from "../CdpCaptureDocuments.js";
 import type { CdpFrameTree } from "../protocol/CdpFrameTree.js";
 import type {
   CdpDomainWith,
@@ -380,6 +383,7 @@ const runtimeMainFrame = (
     });
   return {
     document,
+    observation: tree.root.url,
     ...classifyCdpFrameUrl(tree.root.url, allowedOrigins),
   };
 };
@@ -390,10 +394,10 @@ const runtimeFrameUrl = (
   detail?: string,
 ) => {
   if (frame.scope === "outside_policy" || frame.scope === "unsupported")
-    throw cdpOriginScopeRefusal(
-      operation,
-      detail === undefined ? {} : { detail },
-    );
+    throw cdpOriginScopeRefusal(operation, {
+      observedUrl: observedCdpFrameUrl(frame.observation),
+      ...(detail === undefined ? {} : { detail }),
+    });
   if (frame.url === undefined || frame.origin === null)
     throw new BrowserObservationError(operation, "protocol_error");
   return { url: frame.url, origin: frame.origin };

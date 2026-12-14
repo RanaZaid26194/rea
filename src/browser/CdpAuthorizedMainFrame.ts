@@ -2,7 +2,10 @@ import type { BrowserObservationOperation } from "../domain/browserObservationEr
 import { BrowserObservationError } from "../domain/browserObservationError.js";
 import { cdpOriginScopeRefusal } from "./CdpOriginScopeError.js";
 import type { CdpConnection } from "./CdpConnection.js";
-import { classifyCdpFrameUrl } from "./CdpCaptureDocuments.js";
+import {
+  classifyCdpFrameUrl,
+  observedCdpFrameUrl,
+} from "./CdpCaptureDocuments.js";
 import { delayWithCancellation } from "./CdpCaptureValues.js";
 import type { CdpFrameTree } from "./protocol/CdpFrameTree.js";
 import type { CdpTargetDocument } from "./CdpTargetDocument.js";
@@ -46,7 +49,9 @@ export const authorizedMainFrame = async ({
     const observed = tree.root.url;
     const facts = classifyCdpFrameUrl(observed, allowedOrigins);
     if (facts.scope === "outside_policy")
-      throw cdpOriginScopeRefusal(operation);
+      throw cdpOriginScopeRefusal(operation, {
+        observedUrl: observedCdpFrameUrl(observed),
+      });
     if (facts.scope === "approved" && observed.kind === "invalid_fragment")
       throw new BrowserObservationError(operation, "protocol_error");
     if (facts.url !== undefined) return tree;

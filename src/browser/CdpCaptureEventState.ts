@@ -35,6 +35,8 @@ export interface CdpCaptureEventsState {
   agentHints: WebPageInspection["metadata"]["agent_hints"];
   readonly completeness: CdpCaptureCompleteness;
   originViolation: boolean;
+  /** The document that left the approved origin, while `originViolation` is set. */
+  originViolationUrl: string | undefined;
   unknownRootIdentity: boolean;
   /** The target session's page generation, followed from authorization onward. */
   document: CdpTargetDocument | undefined;

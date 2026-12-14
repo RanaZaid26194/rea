@@ -53,6 +53,7 @@ export class CdpCaptureEvents implements CdpCaptureEventsState {
     "metadata",
   ]);
   originViolation = false;
+  originViolationUrl: string | undefined = undefined;
   unknownRootIdentity = false;
   document: CdpTargetDocument | undefined = undefined;
 
@@ -76,6 +77,7 @@ export class CdpCaptureEvents implements CdpCaptureEventsState {
     );
     this.#coverageStarts.clear();
     this.originViolation = false;
+    this.originViolationUrl = undefined;
     this.unknownRootIdentity = false;
     this.scripts.clear();
     this.scriptMetadataBudgetOmissionsById.clear();

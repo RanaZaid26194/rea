@@ -159,7 +159,10 @@ const assertObservedCaptureValid = (
           ? "target_not_allowed"
           : undefined;
   if (reason === "target_not_allowed")
-    throw cdpOriginScopeRefusal(state.context.operation, { cause });
+    throw cdpOriginScopeRefusal(state.context.operation, {
+      cause,
+      observedUrl: state.events.originViolationUrl,
+    });
   if (reason !== undefined) {
     if (cause instanceof BrowserObservationError && cause.reason === reason)
       throw cause;

@@ -232,6 +232,11 @@ describe("screenshot initial root identity", () => {
         expect(projectAnalysisError(result.error), invalid.label).toMatchObject(
           invalid.expected,
         );
+        if (invalid.foreign)
+          expect(
+            projectAnalysisError(result.error).message,
+            invalid.label,
+          ).toContain("https://outside.example/page");
         const methods = browser.commands
           .slice(before)
           .map(({ method }) => method);
@@ -252,6 +257,47 @@ describe("screenshot initial root identity", () => {
       await provider.close();
     }
     await expect.poll(() => browser.activeConnectionCount()).toBe(0);
+  });
+});
+
+describe("screenshot scope refusal", () => {
+  it("names the browser-reported document when the root is outside the permitted scope", async () => {
+    const reported = "chrome-error://chromewebdata/";
+    const browser = await startFakeCdpBrowser({
+      commandResult: ({ method }) =>
+        method === "Page.getFrameTree"
+          ? {
+              frameTree: {
+                frame: {
+                  id: "frame-main",
+                  loaderId: "error-loader",
+                  url: reported,
+                },
+              },
+            }
+          : undefined,
+    });
+    onTestFinished(() => browser.close());
+    const provider = new CdpBrowserProvider();
+    const input = captureWebScreenshotInputSchema.parse({
+      cdp_endpoint: browser.endpoint,
+      allowed_origins: [browser.allowedOrigin],
+      target_id: "allowed-page",
+    });
+    try {
+      const result = await provider.captureScreenshot(input);
+      if (result.ok) throw new Error("Expected a scope refusal");
+      const projected = projectAnalysisError(result.error);
+      expect(projected).toMatchObject({
+        code: "target_unavailable",
+        details: { reason: "target_not_allowed" },
+      });
+      expect(projected.message).toContain(
+        `the browser reported ${JSON.stringify(reported)}`,
+      );
+    } finally {
+      await provider.close();
+    }
   });
 });
 

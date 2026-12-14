@@ -742,6 +742,8 @@ export const handleRootNavigation = (
   if (
     isHttpUrl(rawUrl) &&
     allowedSanitizedUrl(rawUrl, state.allowedOrigins) === undefined
-  )
+  ) {
     state.originViolation = true;
+    state.originViolationUrl = rawUrl;
+  }
 };

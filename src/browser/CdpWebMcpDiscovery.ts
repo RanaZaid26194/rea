@@ -29,6 +29,7 @@ import {
 } from "./CdpCaptureValues.js";
 import {
   classifyCdpFrameUrl,
+  observedCdpFrameUrl,
   type CdpFrameUrlObservation,
 } from "./CdpCaptureDocuments.js";
 import {
@@ -450,7 +451,9 @@ const requiredDiscoveryFrame = (
   const observed = tree.root.url;
   const facts = classifyCdpFrameUrl(observed, origins);
   if (facts.scope === "outside_policy" || facts.scope === "unsupported")
-    throw cdpOriginScopeRefusal("discover_webmcp_tools");
+    throw cdpOriginScopeRefusal("discover_webmcp_tools", {
+      observedUrl: observedCdpFrameUrl(observed),
+    });
   if (observed.kind !== "observed")
     throw new BrowserObservationError(
       "discover_webmcp_tools",

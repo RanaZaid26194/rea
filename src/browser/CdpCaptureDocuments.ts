@@ -121,6 +121,16 @@ export const observeCdpFrameUrl = (
   };
 };
 
+/** The URL a frame reported, including one whose fragment could not be read. */
+export const observedCdpFrameUrl = (
+  observation: CdpFrameUrlObservation,
+): string | undefined =>
+  observation.kind === "observed"
+    ? observation.url
+    : observation.kind === "invalid_fragment"
+      ? observation.scopeUrl
+      : undefined;
+
 /** Policy and readable identity are independent facts, including on malformed frames. */
 export const classifyCdpFrameUrl = (
   observation: CdpFrameUrlObservation,
